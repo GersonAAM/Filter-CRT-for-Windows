@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build RetroCRT (MSVC)
+        shell: cmd
+        run: build.bat nopause
+
+      - name: Verify build outputs
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "bin\RetroCRT.exe")) { throw "Missing bin\RetroCRT.exe" }
+          if (-not (Test-Path "bin\RetroCRT_UIAccess.exe")) { throw "Missing bin\RetroCRT_UIAccess.exe" }
+
+      - name: Package release archive
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $stage = "release_stage"
+          New-Item -ItemType Directory -Path "$stage\bin" -Force | Out-Null
+          Copy-Item "bin\RetroCRT.exe" "$stage\bin\RetroCRT.exe"
+          Copy-Item "bin\RetroCRT_UIAccess.exe" "$stage\bin\RetroCRT_UIAccess.exe"
+          Copy-Item "install-uiaccess.ps1" "$stage\install-uiaccess.ps1"
+          Copy-Item "README.md" "$stage\README.md"
+          Compress-Archive -Path "$stage\*" -DestinationPath "RetroCRT-$tag-win64.zip" -Force
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release create "$tag" `
+            "RetroCRT-$tag-win64.zip" `
+            "bin\RetroCRT.exe" `
+            --title "RetroCRT $tag" `
+            --generate-notes
