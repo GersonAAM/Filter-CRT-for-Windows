@@ -37,7 +37,7 @@ goto :fail
 
 :msvc
 echo [RetroCRT] Compilando con MSVC...
-set "LIBS=d3d11.lib dxgi.lib user32.lib gdi32.lib shell32.lib comctl32.lib ole32.lib"
+set "LIBS=d3d11.lib dxgi.lib user32.lib gdi32.lib shell32.lib comctl32.lib ole32.lib advapi32.lib"
 rc /nologo /i "%CD%" /i "%CD%\src" /fo "%OBJ%\RetroCRT.res" src\RetroCRT.rc || goto :fail
 rc /nologo /i "%CD%" /i "%CD%\src" /d RETROCRT_UIACCESS /fo "%OBJ%\RetroCRT_UIAccess.res" src\RetroCRT.rc || goto :fail
 cl /nologo /c /std:c++17 /O2 /EHsc /W4 /utf-8 /permissive- /MT ^
@@ -51,7 +51,7 @@ goto :ok
 echo [RetroCRT] Compilando con MinGW-w64...
 where windres >nul 2>nul || (echo [ERROR] windres no esta en el PATH. & goto :fail)
 set "CXXFLAGS=-std=c++17 -O2 -Wall -Wextra -municode -DUNICODE -D_UNICODE -DNDEBUG -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00"
-set "LDFLAGS=-municode -mwindows -static -static-libgcc -static-libstdc++ -ld3d11 -ldxgi -lcomctl32 -lshell32 -lgdi32 -luser32 -lole32"
+set "LDFLAGS=-municode -mwindows -static -static-libgcc -static-libstdc++ -ld3d11 -ldxgi -lcomctl32 -lshell32 -lgdi32 -luser32 -lole32 -ladvapi32"
 windres -I . -I src -O coff -o "%OBJ%/RetroCRT.res" src/RetroCRT.rc || goto :fail
 windres -I . -I src -DRETROCRT_UIACCESS -O coff -o "%OBJ%/RetroCRT_UIAccess.res" src/RetroCRT.rc || goto :fail
 for %%f in (src\*.cpp) do (

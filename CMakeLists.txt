@@ -49,7 +49,7 @@ foreach(target RetroCRT RetroCRT_UIAccess)
     target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/src)
     target_compile_definitions(${target} PRIVATE ${RETROCRT_DEFINES})
     # d3dcompiler_47.dll is loaded at runtime (it ships with Windows), so it is not linked.
-    target_link_libraries(${target} PRIVATE d3d11 dxgi user32 gdi32 shell32 comctl32 ole32)
+    target_link_libraries(${target} PRIVATE d3d11 dxgi user32 gdi32 shell32 comctl32 ole32 advapi32)
     if(MSVC)
         target_link_options(${target} PRIVATE /MANIFEST:NO) # embedded through RetroCRT.rc
     else()
